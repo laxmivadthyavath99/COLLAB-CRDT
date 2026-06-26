@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: collab-crdt-backend
+    env: python
+    plan: free
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && python run.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEBUG
+        value: false
+      - key: APP_VERSION
+        value: "1.0.0"
+      - key: ALLOWED_ORIGINS
+        value: https://collab-crdt-frontend.onrender.com
+      - key: MAX_ROOMS
+        value: "100"
+      - key: MAX_CLIENTS_PER_ROOM
+        value: "20"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8000"
+
+  - type: web
+    name: collab-crdt-frontend
+    env: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_WS_URL
+        fromService:
+          name: collab-crdt-backend
+          property: url
+          suffix: ""
+      - key: VITE_API_URL
+        fromService:
+          name: collab-crdt-backend
+          property: url
+          suffix: ""
+    routes:
+      - type: rewrite
+        source: "/*"
+        destination: /index.html
+      - type: redirect
+        source: /ws/*
+        destination: "{{ backend_url }}/ws/*"
+      - type: redirect
+        source: /api/*
+        destination: "{{ backend_url }}/api/*"
