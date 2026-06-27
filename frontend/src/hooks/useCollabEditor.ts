@@ -3,7 +3,8 @@ import * as Y from "yjs";
 import { WebsocketProvider } from "y-websocket";
 import type { ConnectionStatus, AwarenessState } from "../types";
 
-const WS_BASE = import.meta.env.VITE_WS_URL || "ws://localhost:8000";
+// Base URL with trailing slash so roomId concatenates correctly
+const WS_BASE = import.meta.env.VITE_WS_URL || "ws://localhost:8000/ws/";
 
 interface UseCollabEditorOptions {
   roomId: string;
@@ -26,7 +27,6 @@ export function useCollabEditor({
 }: UseCollabEditorOptions): UseCollabEditorReturn {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [peers, setPeers] = useState<AwarenessState[]>([]);
-
   const ydocRef = useRef<Y.Doc | null>(null);
   const providerRef = useRef<WebsocketProvider | null>(null);
 
@@ -38,7 +38,6 @@ export function useCollabEditor({
     ydocRef.current = ydoc;
 
     // Connect via y-websocket to our FastAPI backend
-
     const provider = new WebsocketProvider(WS_BASE, roomId, ydoc, {
       connect: true,
       params: { username, color },
@@ -57,7 +56,6 @@ export function useCollabEditor({
       if (s === "connected") setStatus("connected");
       else if (s === "disconnected") setStatus("disconnected");
     });
-
     provider.on("connection-error", () => setStatus("error"));
 
     // Track peers via awareness
