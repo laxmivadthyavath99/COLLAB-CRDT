@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: collab-crdt-backend
+    env: docker
+    plan: free
+    dockerfilePath: backend/Dockerfile
+    
+  - type: web
+    name: collab-crdt-frontend
+    env: docker
+    plan: free
+    dockerfilePath: frontend/Dockerfile
